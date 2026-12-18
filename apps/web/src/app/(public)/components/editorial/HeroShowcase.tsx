@@ -538,13 +538,6 @@ export default function HeroShowcase() {
       z: 25,
     },
     {
-      key: 'pawie',
-      node: <MediaCard slug="pawie" reduce={reduce} />,
-      className: 'hidden md:block md:left-[40.5%] md:top-[69%] md:w-[19vw]',
-      depth: 1.2,
-      z: 32,
-    },
-    {
       key: 'sales',
       node: <SalesCard reduce={reduce} />,
       className: 'right-[4%] top-[63%] w-[44vw] md:right-[15%] md:top-[23%] md:w-[17vw]',
