@@ -115,7 +115,7 @@ function PriceLine({ row }: { row: PriceRow }) {
   const hard = isHardPrice(row.price);
   return (
     <li className="relative py-6 md:py-8 first:pt-2 md:first:pt-3 last:pb-2 border-b border-border/30 last:border-0">
-      <h4 className="text-2xl md:text-3xl font-semibold tracking-tight text-foreground leading-tight">
+      <h4 className="text-2xl md:text-3xl font-medium tracking-[-0.03em] text-foreground leading-tight">
         {row.name}
       </h4>
 
@@ -179,17 +179,9 @@ export function CategoryAccordion({
   return (
     <div
       className={cn(
-        'group relative rounded-2xl border bg-card/40 overflow-hidden transition-colors duration-300',
-        open ? 'border-primary/40' : 'border-border/60 hover:border-primary/30'
+        'group relative border-t border-border overflow-hidden transition-colors duration-300'
       )}
     >
-      <div
-        aria-hidden
-        className={cn(
-          'absolute -top-24 -right-24 w-64 h-64 rounded-full blur-[80px] pointer-events-none bg-primary transition-opacity duration-500',
-          open ? 'opacity-20' : 'opacity-0 group-hover:opacity-10'
-        )}
-      />
 
       <h3 className="relative">
         <button
@@ -198,21 +190,21 @@ export function CategoryAccordion({
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center gap-3 md:gap-5 text-left p-4 md:p-6 cursor-pointer"
+          className="flex w-full items-center gap-3 md:gap-5 text-left py-5 md:py-7 cursor-pointer"
         >
           <span
             className={cn(
               'shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center transition-colors duration-300 border',
               open
-                ? 'bg-primary text-zinc-900 border-primary'
-                : 'bg-primary/[0.07] text-primary-ink dark:text-primary border-primary/20 group-hover:bg-primary/10'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-transparent text-foreground border-border group-hover:border-foreground/40'
             )}
           >
             <CatIcon className="w-5 h-5 md:w-[22px] md:h-[22px]" strokeWidth={1.75} />
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="block text-base md:text-2xl font-semibold tracking-tight text-foreground leading-tight">
+            <span className="block text-lg md:text-[32px] font-medium tracking-[-0.03em] text-foreground leading-tight">
               {category.title}
             </span>
             <span className="mt-0.5 md:mt-1 block text-xs md:text-sm text-muted-foreground leading-snug line-clamp-1">
@@ -229,9 +221,9 @@ export function CategoryAccordion({
             className="shrink-0 w-8 h-8 md:w-9 md:h-9 rounded-full border flex items-center justify-center"
             animate={{
               rotate: open ? 45 : 0,
-              borderColor: open ? 'rgba(206, 248, 78, 0.55)' : 'rgba(148, 163, 184, 0.28)',
-              backgroundColor: open ? 'rgba(206, 248, 78, 0.12)' : 'transparent',
-              color: open ? '#CEF84E' : '#94a3b8',
+              borderColor: open ? 'rgba(14, 14, 14, 0.9)' : 'rgba(14, 14, 14, 0.15)',
+              backgroundColor: open ? 'rgba(14, 14, 14, 1)' : 'rgba(14, 14, 14, 0)',
+              color: open ? '#EDEDEA' : '#0E0E0E',
             }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 26, mass: 0.6 }}
           >
@@ -261,7 +253,7 @@ export function CategoryAccordion({
             style={{ overflow: 'hidden' }}
             className="relative"
           >
-            <div className="px-4 pb-5 md:px-6 md:pb-7">
+            <div className="pb-6 md:pb-8">
               <div className="pl-[3.25rem] md:pl-[4.25rem] pt-1">
                 {category.rows && (
                   <ul>
@@ -282,7 +274,7 @@ export function CategoryAccordion({
                           {group.items.map((item) => (
                             <span
                               key={item}
-                              className="rounded-full border border-border bg-muted/30 px-3 py-1 text-xs text-foreground/90"
+                              className="rounded-full border border-border px-3 py-1 text-xs text-foreground/90"
                             >
                               {item}
                             </span>
@@ -296,7 +288,7 @@ export function CategoryAccordion({
                 {category.partners && (
                   <p className="mt-4 text-xs text-muted-foreground">
                     Partners:{' '}
-                    <span className="text-foreground dark:text-primary font-medium">
+                    <span className="text-foreground font-medium">
                       {category.partners}
                     </span>
                   </p>

@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { ArrowRight, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 import { Reveal, RevealItem } from './ui/Reveal';
 import { WipeIn } from './ui/WipeIn';
-import { SectionEyebrow } from './ui/SectionEyebrow';
+import { ArrowLink, MetaLabel } from './editorial/primitives';
 
 interface QA {
   q: string;
@@ -42,10 +41,8 @@ const faqs: QA[] = [
 ];
 
 /**
- * FAQ row — styled as a card to match OfferTile / StatsCounter cells.
- * Border, soft card surface, and a lime corner glow that intensifies on
- * hover and when the panel is open. Plus-icon affordance rotates to a
- * close (×) when the row expands.
+ * FAQ row — bare hairline row. Question in display weight, a thin plus that
+ * rotates to a cross when open. No cards, no glow.
  */
 function FAQRow({ item, index }: { item: QA; index: number }) {
   const [open, setOpen] = useState(false);
@@ -54,76 +51,29 @@ function FAQRow({ item, index }: { item: QA; index: number }) {
   const buttonId = `faq-button-${index}`;
 
   return (
-    <RevealItem
-      className={`group relative rounded-2xl border bg-card/40 overflow-hidden transition-colors duration-300 ${
-        open
-          ? 'border-primary/40'
-          : 'border-border/60 hover:border-primary/30'
-      }`}
-    >
-      {/* Lime corner glow — intensifies on hover/open */}
-      <div
-        aria-hidden
-        className={`absolute -top-20 -right-20 w-56 h-56 rounded-full blur-[70px] pointer-events-none transition-opacity duration-500 bg-primary ${
-          open
-            ? 'opacity-20'
-            : 'opacity-0 group-hover:opacity-10'
-        }`}
-      />
-      {/* Soft gradient sweep underneath */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-br from-card/0 via-card/0 to-primary/[0.04] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-      />
-
-      <h3 className="relative">
+    <RevealItem className="border-t border-border">
+      <h3>
         <button
           id={buttonId}
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-6 text-left p-5 md:px-6 md:py-6 cursor-pointer"
+          className="group grid w-full cursor-pointer grid-cols-12 items-baseline gap-4 py-6 text-left md:py-7"
         >
-          <motion.span
-            className="text-base md:text-lg font-medium tracking-tight"
-            animate={{
-              color: open ? '#CEF84E' : '#f8fafc',
-            }}
-            whileHover={reduce ? undefined : { color: '#CEF84E' }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
-            }
-          >
+          <span className="col-span-2 text-[11px] tabular-nums text-muted-foreground md:col-span-1">
+            ({String(index + 1).padStart(2, '0')})
+          </span>
+          <span className="col-span-9 text-xl font-medium tracking-[-0.02em] transition-opacity group-hover:opacity-60 md:col-span-10 md:text-[28px] md:leading-tight">
             {item.q}
-          </motion.span>
-
+          </span>
           <motion.span
-            className="shrink-0 w-9 h-9 rounded-full border flex items-center justify-center"
-            animate={{
-              rotate: open ? 45 : 0,
-              borderColor: open
-                ? 'rgba(206, 248, 78, 0.55)'
-                : 'rgba(255, 255, 255, 0.14)',
-              backgroundColor: open
-                ? 'rgba(206, 248, 78, 0.12)'
-                : 'rgba(17, 19, 28, 0.6)',
-              color: open ? '#CEF84E' : '#94a3b8',
-            }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : {
-                    type: 'spring',
-                    stiffness: 320,
-                    damping: 26,
-                    mass: 0.6,
-                  }
-            }
+            aria-hidden
+            className="col-span-1 justify-self-end"
+            animate={{ rotate: open ? 45 : 0 }}
+            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 26 }}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-5 w-5" strokeWidth={1.5} />
           </motion.span>
         </button>
       </h3>
@@ -137,20 +87,19 @@ function FAQRow({ item, index }: { item: QA; index: number }) {
             key="content"
             initial={reduce ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            exit={reduce ? { opacity: 0, height: 0 } : { opacity: 0, height: 0 }}
+            exit={{ opacity: 0, height: 0 }}
             transition={
               reduce
                 ? { duration: 0 }
                 : {
-                    height: { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
+                    height: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
                     opacity: { duration: 0.25, ease: 'easeOut' },
                   }
             }
             style={{ overflow: 'hidden' }}
-            className="relative"
           >
-            <div className="px-5 pb-6 md:px-6 md:pb-7 pr-12 md:pr-20 -mt-1">
-              <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+            <div className="grid grid-cols-12 gap-4 pb-8">
+              <p className="col-span-10 col-start-3 max-w-2xl text-base leading-relaxed text-muted-foreground md:col-start-2">
                 {item.a}
               </p>
             </div>
@@ -167,40 +116,26 @@ export default function FAQAccordion({
   eyebrow?: { number: string; label: string };
 } = {}) {
   return (
-    <section className="relative px-6 py-12 md:py-16">
-      <div className="relative mx-auto max-w-7xl">
-        {/* Header — title left, CTA right, matches Ways we scale rhythm */}
-        <div className="mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div className="max-w-3xl">
-            {eyebrow && <SectionEyebrow number={eyebrow.number} label={eyebrow.label} />}
-            <WipeIn
-              as="h2"
-              className="text-4xl md:text-5xl font-semibold tracking-tight text-foreground leading-[1.05]"
-            >
-              Questions about Scala.
-            </WipeIn>
-          </div>
-          <Reveal delay={0.15} className="shrink-0">
-            <Link
-              href="#contact"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary text-zinc-900 font-medium text-sm transition-colors hover:bg-primary/90 active-press"
-            >
-              Ask us anything
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Reveal>
+    <section className="px-5 py-24 md:px-8 md:py-36">
+      <div className="mb-12 grid grid-cols-1 gap-6 md:mb-16 md:grid-cols-12 md:items-end">
+        <div className="md:col-span-8">
+          <MetaLabel>{eyebrow?.label ?? 'Common questions'}</MetaLabel>
+          <WipeIn as="h2" className="display-tight mt-5 text-[clamp(3rem,8vw,8rem)]">
+            Questions,
+            <br />
+            answered.
+          </WipeIn>
         </div>
-
-        {/* FAQ list — card-styled rows in a 2-col bento on desktop */}
-        <Reveal
-          stagger={0.06}
-          className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"
-        >
-          {faqs.map((item, i) => (
-            <FAQRow key={item.q} item={item} index={i} />
-          ))}
+        <Reveal delay={0.15} className="md:col-span-4 md:justify-self-end">
+          <ArrowLink href="#contact">Ask us anything</ArrowLink>
         </Reveal>
       </div>
+
+      <Reveal stagger={0.05} className="border-b border-border">
+        {faqs.map((item, i) => (
+          <FAQRow key={item.q} item={item} index={i} />
+        ))}
+      </Reveal>
     </section>
   );
 }

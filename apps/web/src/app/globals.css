@@ -7,6 +7,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-inter-tight);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -331,51 +332,6 @@ html.invoice-preview-active #admin-top-header {
   animation: cursor-blink 1s steps(1, end) infinite;
 }
 
-/* --- High Performance GPU Orbs --- */
-@keyframes orb-drift-1 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  33% { transform: translate3d(70px, 30px, 0); }
-  66% { transform: translate3d(-20px, -10px, 0); }
-}
-
-@keyframes orb-drift-2 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  33% { transform: translate3d(-60px, -40px, 0); }
-  66% { transform: translate3d(10px, 0, 0); }
-}
-
-@keyframes orb-drift-3 {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  33% { transform: translate3d(50px, -30px, 0); }
-  66% { transform: translate3d(-10px, 20px, 0); }
-}
-
-.animate-orb-1 {
-  animation: orb-drift-1 18s ease-in-out infinite;
-  will-change: transform;
-}
-.animate-orb-2 {
-  animation: orb-drift-2 22s ease-in-out infinite;
-  will-change: transform;
-}
-.animate-orb-3 {
-  animation: orb-drift-3 20s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Lime glow for headline accent text — soft halo plus a tighter inner glow.
-   Tuned light so the lime reads as a confident accent, not a beacon. */
-.text-glow-lime {
-  text-shadow:
-    0 0 12px rgba(206, 248, 78, 0.22),
-    0 0 32px rgba(206, 248, 78, 0.13);
-}
-html.dark .text-glow-lime {
-  text-shadow:
-    0 0 14px rgba(206, 248, 78, 0.26),
-    0 0 40px rgba(206, 248, 78, 0.15);
-}
-
 /* --- Marquee (infinite horizontal scroll) ---
    Used for the "trusted by" logo strip and the testimonials carousel.
    Track is duplicated in JSX so the loop is seamless. */
@@ -439,19 +395,6 @@ html.dark .text-glow-lime {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 80%);
 }
 
-/* --- Cursor spotlight ---
-   The hero canvas reads `--mx` / `--my` (pixel offsets) and `--mo` (0..1 opacity)
-   set by MouseSpotlight. We render a radial gradient at the cursor — strong
-   enough to feel responsive, subtle enough to keep the brand calm. */
-.spotlight {
-  background: radial-gradient(
-    400px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(206, 248, 78, calc(0.18 * var(--mo, 0))),
-    transparent 60%
-  );
-  transition: background 60ms linear;
-}
-
 /* --- Tilt-on-hover card lift ---
    Subtle lift + lime border highlight; used on the bento "what we do" tiles. */
 .lift-card {
@@ -507,4 +450,83 @@ details[open] > summary .accordion-chev {
 .scrollbar-none {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+}
+
+/* ==========================================================================
+   Editorial public surface (/, /about, /services)
+   --------------------------------------------------------------------------
+   Monochrome, off-white canvas, near-black ink. Scoped to the `.editorial`
+   wrapper set by app/(public)/layout.tsx so admin + portal tokens (and the
+   lime brand there) are untouched. Re-pointing the shared tokens here means
+   any shared component rendered inside the public surface turns monochrome
+   automatically — `--primary` resolves to ink, not lime.
+   ========================================================================== */
+.editorial {
+  --ed-bg: #FFFFFF;
+  --ed-surface: #F2F2F0;
+  --ed-ink: #0E0E0E;
+  --ed-muted: #6B6B66;
+  --ed-line: rgba(14, 14, 14, 0.12);
+  --ed-night: #0E0E0E;
+
+  --background: var(--ed-bg);
+  --foreground: var(--ed-ink);
+  --card: var(--ed-surface);
+  --card-foreground: var(--ed-ink);
+  --popover: var(--ed-bg);
+  --popover-foreground: var(--ed-ink);
+  --muted: var(--ed-surface);
+  --muted-foreground: var(--ed-muted);
+  --secondary: var(--ed-surface);
+  --secondary-foreground: var(--ed-ink);
+  --border: var(--ed-line);
+  --input: var(--ed-line);
+  --ring: var(--ed-ink);
+  --primary: var(--ed-ink);
+  --primary-foreground: var(--ed-bg);
+  --primary-ink: var(--ed-ink);
+  --primary-soft: var(--ed-surface);
+  --accent: var(--ed-ink);
+  --accent-foreground: var(--ed-bg);
+
+  background: var(--ed-bg);
+  color: var(--ed-ink);
+}
+.editorial ::selection {
+  background: var(--ed-ink);
+  color: var(--ed-bg);
+}
+
+/* Display type — tight neo-grotesk for wordmarks and section headings. */
+.display-tight {
+  font-family: var(--font-display), var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+}
+
+/* Tiny parenthetical meta labels: ( Studio ) / (2026). */
+.meta-label {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--ed-muted);
+}
+
+/* Film grain for the art-directed image placeholders. */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+.marquee-slow {
+  animation-duration: 60s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
 }

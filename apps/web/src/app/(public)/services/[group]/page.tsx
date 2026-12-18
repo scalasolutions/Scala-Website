@@ -3,13 +3,14 @@
 import { use } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 
-import PublicNav from '@/app/(public)/components/PublicNav';
-import PublicFooter from '@/app/(public)/components/PublicFooter';
+import EditorialNav from '@/app/(public)/components/editorial/EditorialNav';
+import EditorialFooter from '@/app/(public)/components/editorial/EditorialFooter';
+import { MetaLabel } from '@/app/(public)/components/editorial/primitives';
+import LetsTalkBand from '@/app/(public)/components/LetsTalkBand';
 import { Reveal } from '@/app/(public)/components/ui/Reveal';
 import { WipeIn } from '@/app/(public)/components/ui/WipeIn';
-import { SectionEyebrow } from '@/app/(public)/components/ui/SectionEyebrow';
 
 import {
   getCategoriesByGroup,
@@ -44,7 +45,6 @@ export default function SolutionGroupPage({
   const group = getGroupById(groupId);
   if (!group) notFound();
   const cats = getCategoriesByGroup(group.id);
-  const Icon = group.icon;
   const number = groupNumbers[group.id] ?? '01';
 
   // Index of this group in the canonical list, so "next solution" wraps.
@@ -52,99 +52,71 @@ export default function SolutionGroupPage({
   const next = solutionGroups[(idx + 1) % solutionGroups.length];
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-x-clip">
-      {/* Faint lime "sunset" — the same green glow gradient as the home hero,
-          dialed down so it sits quietly behind the page header. */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-[75vh] pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 100% 85% at 50% 0%, rgba(206,248,78,0.16) 0%, rgba(206,248,78,0.09) 26%, rgba(206,248,78,0.04) 50%, rgba(206,248,78,0.015) 70%, transparent 84%)',
-        }}
-      />
-
-      <PublicNav />
+    <div className="relative overflow-x-clip bg-background text-foreground">
+      <EditorialNav />
 
       {/* ============================== HERO ============================== */}
-      <section className="relative px-6 pt-24 pb-10 md:pt-32 md:pb-14 mx-auto max-w-7xl">
-        <Reveal>
+      <section className="px-5 pb-12 pt-28 md:px-8 md:pb-20 md:pt-40">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-12">
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-primary-ink dark:hover:text-primary transition-colors mb-8"
+            className="meta-label inline-flex items-center gap-1 hover:text-foreground md:col-span-3"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            All solutions
+            <ArrowLeft className="h-3 w-3" />
+            All services
           </Link>
-        </Reveal>
-
-        <div className="max-w-3xl">
-          <SectionEyebrow number={number} label={group.eyebrow} />
-
-          {/* Icon sits inline on the same row as the heading — no container,
-              just the bare mark in the lime accent. */}
-          <div className="flex items-center gap-4 sm:gap-5">
-            <Reveal>
-              <Icon
-                className="w-9 h-9 sm:w-12 sm:h-12 shrink-0 text-primary-ink dark:text-primary"
-                strokeWidth={1.6}
-              />
-            </Reveal>
-            <WipeIn
-              as="h1"
-              className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.02]"
-            >
-              {group.title}
-            </WipeIn>
-          </div>
-          <Reveal delay={0.1}>
-            <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-              {group.blurb}
-            </p>
-          </Reveal>
+          <p className="meta-label hidden md:col-span-4 md:col-start-5 md:block">{group.blurb}</p>
+          <MetaLabel bare className="text-right md:col-span-2 md:col-start-11">
+            ({number}/{String(solutionGroups.length).padStart(2, '0')})
+          </MetaLabel>
         </div>
+        <WipeIn as="h1" className="display-tight mt-6 text-[clamp(3.5rem,13vw,14rem)] font-medium">
+          {group.title}
+        </WipeIn>
+        <Reveal delay={0.1}>
+          <div className="mt-8 flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
+            <p className="max-w-xl text-base leading-relaxed text-muted-foreground md:hidden">{group.blurb}</p>
+            <MetaLabel>{group.hint}</MetaLabel>
+          </div>
+        </Reveal>
       </section>
 
       {/* ============================== CATALOG ============================== */}
-      <section id="pricing" className="relative px-6 pb-16 md:pb-20 mx-auto max-w-5xl">
-        <Reveal stagger={0.06} className="space-y-3">
-          {cats.map((category, i) => (
-            <CategoryAccordion
-              key={category.num}
-              category={category}
-              defaultOpen={i === 0}
-            />
-          ))}
-        </Reveal>
+      <section id="pricing" className="px-5 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto max-w-5xl">
+          <Reveal stagger={0.06} className="border-b border-border">
+            {cats.map((category, i) => (
+              <CategoryAccordion key={category.num} category={category} defaultOpen={i === 0} />
+            ))}
+          </Reveal>
 
-        <p className="mt-10 text-xs text-muted-foreground text-center max-w-xl mx-auto leading-relaxed">
-          All prices in IDR (<span className="tabular-nums">jt</span> = juta / million). The{' '}
-          <span className="text-primary-ink dark:text-primary font-semibold">+</span> means
-          starting point — final quote depends on scope, features &amp; complexity.
-        </p>
+          <p className="mx-auto mt-10 max-w-xl text-center text-xs leading-relaxed text-muted-foreground">
+            All prices in IDR (<span className="tabular-nums">jt</span> = juta / million). The{' '}
+            <span className="font-semibold text-foreground">+</span> means starting point — final
+            quote depends on scope, features &amp; complexity.
+          </p>
+        </div>
       </section>
 
-      {/* ============================== NEXT SOLUTION ============================== */}
-      <section className="relative px-6 pb-12 md:pb-16 mx-auto max-w-5xl">
-        <Reveal>
-          <Link
-            href={`/services/${next.id}`}
-            className="group relative flex items-center justify-between gap-6 rounded-2xl border border-border/60 bg-card/40 px-6 py-5 md:px-8 md:py-6 hover:border-primary/30 transition-colors"
-          >
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-1">
-                Next solution
-              </p>
-              <p className="text-lg md:text-xl font-semibold text-foreground group-hover:text-primary-ink dark:group-hover:text-primary transition-colors">
-                {next.title}
-              </p>
-            </div>
-            <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary-ink dark:group-hover:text-primary group-hover:translate-x-1 transition-all" />
-          </Link>
-        </Reveal>
+      {/* ============================== NEXT ============================== */}
+      <section className="px-5 md:px-8">
+        <Link
+          href={`/services/${next.id}`}
+          className="group block border-y border-border py-10 md:py-14"
+        >
+          <MetaLabel>Next service</MetaLabel>
+          <span className="mt-4 flex items-end justify-between gap-6">
+            <span className="display-tight text-[clamp(2.8rem,8vw,8rem)] transition-transform duration-500 group-hover:translate-x-3">
+              {next.title}
+            </span>
+            <ArrowUpRight className="mb-[2vw] h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 md:h-12 md:w-12" strokeWidth={1.25} />
+          </span>
+        </Link>
       </section>
 
-      <PublicFooter />
+      <LetsTalkBand />
+
+      <EditorialFooter />
     </div>
   );
 }

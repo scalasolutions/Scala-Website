@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +9,12 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// Display face for the editorial public surface (wordmarks, section heads).
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
 });
 
@@ -26,7 +32,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${interTight.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -34,16 +40,15 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  // Public marketing routes (/, /services) are force-dark —
-                  // see app/(public)/layout.tsx. We mirror that decision here
-                  // pre-hydration so there's no light-mode flash on first
-                  // paint when a user lands on a marketing page with a
-                  // stored 'light' theme preference. The preference stays in
+                  // Public marketing routes (/, /about, /services) are
+                  // force-LIGHT — see app/(public)/layout.tsx. Mirrored here
+                  // pre-hydration so a stored 'dark' preference never flashes
+                  // on the editorial pages. The preference stays in
                   // localStorage untouched, so admin/portal still honor it.
                   var path = window.location.pathname;
-                  var isPublic = path === '/' || path === '/services' || path.indexOf('/services/') === 0;
+                  var isPublic = path === '/' || path === '/about' || path === '/services' || path.indexOf('/services/') === 0;
                   if (isPublic) {
-                    document.documentElement.classList.add('dark');
+                    document.documentElement.classList.remove('dark');
                     return;
                   }
                   var theme = localStorage.getItem('theme');

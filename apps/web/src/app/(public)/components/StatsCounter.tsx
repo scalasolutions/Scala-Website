@@ -1,205 +1,106 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react';
-import { useReveal } from '@/lib/useReveal';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+
 import { WipeIn } from './ui/WipeIn';
-import { SectionEyebrow } from './ui/SectionEyebrow';
+import { MetaLabel } from './editorial/primitives';
+import { projects } from './editorial/work';
+import { solutionGroups } from '../services/data';
+
+/* ---------------------------------------------------------------------------
+ * By the numbers — editorial figure grid. Four oversized display numbers in
+ * a hairline grid; each counts up once when the row scrolls into view.
+ * ------------------------------------------------------------------------- */
 
 interface Stat {
   value: number;
   decimals?: number;
-  prefix?: string;
+  pad?: number;
   suffix?: string;
   label: string;
-  meta?: string;
+  note: string;
 }
 
-/* ---------------------------------------------------------------------------
- * OdometerGauge — minimal half-circle dial. The lime arc fills in lockstep
- * with page scroll: empty when the cell first enters the viewport, fully
- * drawn by the time it reaches the centre.
- * ------------------------------------------------------------------------- */
-function OdometerGauge({ value }: { value: number }) {
+const STATS: Stat[] = [
+  { value: 99.9, decimals: 1, suffix: '%', label: 'Uptime', note: 'Across every site we host and maintain.' },
+  { value: 48, suffix: 'h', label: 'To proposal', note: 'From your first message to a fixed quote.' },
+  { value: projects.length, pad: 2, label: 'Brands launched', note: 'Brand, web and commerce — shipped and live.' },
+  { value: solutionGroups.length, pad: 2, label: 'Service areas', note: 'Design, build, hosting, growth and AI under one roof.' },
+];
+
+function Figure({ stat, start, index }: { stat: Stat; start: boolean; index: number }) {
   const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Geometry
-  const cx = 110;
-  const cy = 120;
-  const R = 95;
-  const ARC = Math.PI * R; // half-circumference
-  const fillRatio = Math.max(0, Math.min(1, value / 100));
-  const targetOffset = ARC * (1 - fillRatio);
-
-  // Scroll-driven fill. 0 progress = element just entered the bottom of the
-  // viewport; 1 = element's top has reached the vertical centre.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'start center'],
-  });
-
-  const rawOffset = useTransform(scrollYProgress, [0, 1], [ARC, targetOffset]);
-  const smoothedOffset = useSpring(rawOffset, {
-    stiffness: 80,
-    damping: 22,
-    mass: 0.6,
-  });
-
-  return (
-    <div ref={ref} className="w-full" aria-hidden>
-      <svg viewBox="0 0 220 145" className="w-full h-auto block">
-        {/* Track */}
-        <path
-          d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.12"
-          strokeWidth="14"
-          strokeLinecap="round"
-          className="text-foreground"
-        />
-
-        {/* Fill — strokeDashoffset is driven by scroll progress */}
-        <motion.path
-          d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="14"
-          strokeLinecap="round"
-          className="text-primary"
-          strokeDasharray={ARC}
-          style={{
-            strokeDashoffset: reduce ? targetOffset : smoothedOffset,
-            filter:
-              'drop-shadow(0 0 12px rgb(var(--primary-rgb, 163 230 53) / 0.55))',
-          }}
-        />
-      </svg>
-
-      {/* Scale legend */}
-      <div className="mt-1 flex justify-between text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70 px-1">
-        <span>0%</span>
-        <span>50%</span>
-        <span className="text-primary">99.9</span>
-      </div>
-    </div>
-  );
-}
-
-function CountUp({ stat, inView }: { stat: Stat; inView: boolean }) {
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useState(reduce ? stat.value : 0);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!start || reduce) return;
     const duration = 1400;
-    const start = performance.now();
+    const t0 = performance.now() + index * 120;
     let raf = 0;
     const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setCurrent(stat.value * eased);
+      const t = Math.max(0, Math.min((now - t0) / duration, 1));
+      setCurrent(stat.value * (1 - Math.pow(1 - t, 4)));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, stat.value]);
+  }, [start, reduce, stat.value, index]);
 
-  const formatted = current.toLocaleString('en-US', {
-    minimumFractionDigits: stat.decimals ?? 0,
-    maximumFractionDigits: stat.decimals ?? 0,
-  });
+  let text = current.toFixed(stat.decimals ?? 0);
+  if (stat.pad && !stat.decimals) text = text.padStart(stat.pad, '0');
 
   return (
-    <div className="flex items-baseline gap-1">
-      {stat.prefix && (
-        <span className="text-xl sm:text-2xl md:text-3xl font-medium text-muted-foreground">
-          {stat.prefix}
-        </span>
-      )}
-      <span className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tight tabular-nums leading-[0.9] text-foreground">
-        {formatted}
-      </span>
-      {stat.suffix && (
-        <span className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold text-primary-ink dark:text-primary text-glow-lime">
-          {stat.suffix}
-        </span>
-      )}
-    </div>
+    <motion.div
+      className="flex flex-col border-t border-border pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0 md:first:border-l-0 md:first:pl-0"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      animate={start ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: 0.8, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <div className="flex items-baseline justify-between text-[11px] text-muted-foreground">
+        <span>({String(index + 1).padStart(2, '0')})</span>
+        <span>{stat.label}</span>
+      </div>
+      <p
+        className="display-tight mt-8 text-[clamp(4rem,9vw,9.5rem)] tabular-nums md:mt-16"
+        aria-label={`${stat.value}${stat.suffix ?? ''} ${stat.label}`}
+      >
+        {text}
+        {stat.suffix && <span className="text-[0.45em] align-top ml-1 tracking-[-0.03em]">{stat.suffix}</span>}
+      </p>
+      <p className="mt-4 max-w-[22ch] text-sm leading-snug text-muted-foreground">{stat.note}</p>
+    </motion.div>
   );
 }
-
-const uptime: Stat = {
-  value: 99.9,
-  decimals: 1,
-  suffix: '%',
-  label: 'Uptime in 2025',
-  meta: 'Across all hosted sites',
-};
 
 export default function StatsCounter({
   eyebrow,
 }: {
   eyebrow?: { number: string; label: string };
 } = {}) {
-  const reduce = useReducedMotion();
-  const { ref, inView } = useReveal<HTMLDivElement>();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.35 });
 
   return (
-    <section className="relative px-6 py-12 md:py-16">
-      <div className="relative mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10 gap-y-12 items-end">
-          {/* Title — left */}
-          <div className="md:col-span-5">
-            {eyebrow && <SectionEyebrow number={eyebrow.number} label={eyebrow.label} />}
-            <WipeIn
-              as="h2"
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-semibold tracking-tight text-foreground leading-[1.02]"
-            >
-              Scale with confidence.
-            </WipeIn>
-          </div>
-
-          {/* Stat — right */}
-          <motion.div
-            ref={ref}
-            initial={reduce ? undefined : { opacity: 0, y: 24 }}
-            animate={
-              reduce
-                ? undefined
-                : { opacity: inView ? 1 : 0, y: inView ? 0 : 24 }
-            }
-            transition={
-              reduce
-                ? undefined
-                : { duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }
-            }
-            className="md:col-span-7"
-          >
-            <div className="flex flex-col md:flex-row md:items-center md:justify-end gap-6 md:gap-8">
-              <div>
-                <CountUp stat={uptime} inView={inView} />
-                <p className="mt-3 text-base md:text-lg font-medium text-foreground/90">
-                  {uptime.label}
-                </p>
-                {uptime.meta && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {uptime.meta}
-                  </p>
-                )}
-              </div>
-              <div className="w-44 md:w-52 lg:w-60 shrink-0">
-                <OdometerGauge value={uptime.value} />
-              </div>
-            </div>
-          </motion.div>
+    <section className="px-5 py-24 md:px-8 md:py-36">
+      <div className="mb-14 grid grid-cols-1 gap-6 md:mb-24 md:grid-cols-12 md:items-end">
+        <div className="md:col-span-8">
+          <MetaLabel>{eyebrow?.label ?? 'By the numbers'}</MetaLabel>
+          <WipeIn as="h2" className="display-tight mt-5 text-[clamp(3rem,8vw,8rem)]">
+            Numbers that
+            <br />
+            hold up.
+          </WipeIn>
         </div>
+        <p className="max-w-sm text-base leading-relaxed text-muted-foreground md:col-span-4 md:justify-self-end">
+          Built to perform after launch day — measured, maintained and accountable.
+        </p>
+      </div>
+
+      <div ref={ref} className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
+        {STATS.map((s, i) => (
+          <Figure key={s.label} stat={s} start={inView} index={i} />
+        ))}
       </div>
     </section>
   );
