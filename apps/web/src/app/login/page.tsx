@@ -105,7 +105,7 @@ export default function LoginPage() {
           src="/scala-navbar-logo.svg"
           alt="Scala"
           width={560}
-          height={127}
+          height={137}
           priority
           className="relative w-64 lg:w-[22rem] h-auto"
         />
@@ -133,7 +133,7 @@ export default function LoginPage() {
                 src="/scala-navbar-logo.svg"
                 alt="Scala"
                 width={420}
-                height={95}
+                height={103}
                 priority
                 className="h-8 w-auto"
               />

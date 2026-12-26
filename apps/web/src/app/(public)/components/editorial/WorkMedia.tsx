@@ -49,7 +49,7 @@ const TONES: Record<Tone, { field: string; subject: string; ink: string }> = {
     field:
       'radial-gradient(120% 100% at 50% 18%, #3B3B39 0%, #1B1B1A 58%, #0B0B0B 100%)',
     subject: 'radial-gradient(closest-side, rgba(237,237,234,0.25), rgba(237,237,234,0) 70%)',
-    ink: '#EDEDEA',
+    ink: '#FFFFFF',
   },
 };
 

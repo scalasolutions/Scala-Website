@@ -216,7 +216,7 @@ function SalesCard({ reduce }: { reduce: boolean }) {
         </motion.div>
       </AnimatePresence>
 
-      <svg viewBox="0 0 200 64" preserveAspectRatio="none" className="mt-4 h-14 w-full overflow-visible md:h-16" aria-hidden>
+      <svg viewBox="0 0 200 64" preserveAspectRatio="none" className="mt-3 h-10 w-full overflow-visible md:mt-4 md:h-16" aria-hidden>
         <defs>
           <linearGradient id="hero-sales" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#3B6BFF" stopOpacity="0.32" />
@@ -267,7 +267,7 @@ function SalesCard({ reduce }: { reduce: boolean }) {
       </svg>
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={m.label} className="mt-2 flex justify-between text-[9px] text-black/40" {...swap}>
+        <motion.div key={m.label} className="mt-2 hidden justify-between text-[9px] text-black/40 md:flex" {...swap}>
           <span>{m.foot[0]}</span>
           <span>{m.foot[1]}</span>
         </motion.div>
@@ -337,7 +337,7 @@ function PaymentCard({ reduce }: { reduce: boolean }) {
               Paid
             </motion.span>
           </div>
-          <p className="mt-3 text-[10px] text-black/40">via {p.via}</p>
+          <p className="mt-3 hidden text-[10px] text-black/40 md:block">via {p.via}</p>
         </motion.div>
       </AnimatePresence>
       <div className="mt-3 border-t border-black/[0.05] pt-2">
@@ -512,14 +512,14 @@ export default function HeroShowcase() {
     {
       key: 'her-palais',
       node: <MediaCard slug="her-palais" reduce={reduce} />,
-      className: 'left-1/2 top-[40%] w-[80vw] -translate-x-1/2 md:top-[29%] md:w-[42vw]',
+      className: 'left-[4%] top-[calc(50%+21vw+1.25rem)] w-[56vw] md:left-1/2 md:top-[29%] md:w-[42vw] md:-translate-x-1/2',
       depth: 0.6,
       z: 30,
     },
     {
       key: 'usu-matcha',
       node: <MediaCard slug="usu-matcha" reduce={reduce} />,
-      className: 'left-[3%] top-[69%] w-[52vw] md:left-[2%] md:top-[54%] md:w-[27vw]',
+      className: 'hidden md:block md:left-[2%] md:top-[54%] md:w-[27vw]',
       depth: 1,
       z: 20,
     },
@@ -533,21 +533,21 @@ export default function HeroShowcase() {
     {
       key: 'francis-organic',
       node: <MediaCard slug="francis-organic" reduce={reduce} />,
-      className: 'hidden md:block md:left-[6%] md:top-[25%] md:w-[19vw]',
+      className: 'left-[4%] bottom-[calc(50%+21vw+2.5rem)] w-[48vw] md:bottom-auto md:left-[6%] md:top-[25%] md:w-[19vw]',
       depth: 1.3,
       z: 25,
     },
     {
       key: 'sales',
       node: <SalesCard reduce={reduce} />,
-      className: 'right-[4%] top-[63%] w-[44vw] md:right-[15%] md:top-[23%] md:w-[17vw]',
+      className: 'right-[4%] bottom-[calc(50%+21vw+1.25rem)] w-[42vw] md:bottom-auto md:right-[15%] md:top-[23%] md:w-[17vw]',
       depth: 1.4,
       z: 35,
     },
     {
       key: 'payment',
       node: <PaymentCard reduce={reduce} />,
-      className: 'hidden md:block md:left-[22%] md:top-[60%] md:w-[17vw]',
+      className: 'right-[4%] top-[calc(50%+21vw+2.5rem)] w-[42vw] md:right-auto md:left-[22%] md:top-[60%] md:w-[17vw]',
       depth: 1.6,
       z: 40,
     },
@@ -566,7 +566,7 @@ export default function HeroShowcase() {
       aria-label="Scala Solutions — selected client work"
     >
       {/* Giant wordmark, at the back */}
-      <div className="pointer-events-none absolute inset-x-0 top-[13svh] z-[1] px-3 md:top-[8.5svh] md:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 z-[1] -translate-y-1/2 px-3 md:top-[8.5svh] md:translate-y-0 md:px-6">
         <h1 className="display-tight text-center text-[clamp(4.2rem,23vw,9rem)] font-medium text-foreground md:whitespace-nowrap md:text-[clamp(4rem,13.2vw,17rem)]">
           <Rise delay={0.1} reduce={reduce}>
             Scala

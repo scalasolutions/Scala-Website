@@ -223,7 +223,7 @@ export function CategoryAccordion({
               rotate: open ? 45 : 0,
               borderColor: open ? 'rgba(14, 14, 14, 0.9)' : 'rgba(14, 14, 14, 0.15)',
               backgroundColor: open ? 'rgba(14, 14, 14, 1)' : 'rgba(14, 14, 14, 0)',
-              color: open ? '#EDEDEA' : '#0E0E0E',
+              color: open ? '#FFFFFF' : '#0E0E0E',
             }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 26, mass: 0.6 }}
           >

@@ -7,7 +7,7 @@ import { CONTACT } from './primitives';
 export default function EditorialFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative overflow-hidden bg-[#0E0E0E] text-[#EDEDEA]">
+    <footer className="relative overflow-hidden bg-[#0E0E0E] text-[#FFFFFF]">
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 px-5 pt-16 md:grid-cols-12 md:px-8 md:pt-24">
         <div className="col-span-2 md:col-span-5">
           <p className="text-[11px] text-white/45">(&nbsp;Scala Solutions&nbsp;)</p>
@@ -22,6 +22,7 @@ export default function EditorialFooter() {
             <li><Link href="/#work" className="hover:opacity-60">Work</Link></li>
             <li><Link href="/services" className="hover:opacity-60">Services</Link></li>
             <li><Link href="/about" className="hover:opacity-60">About</Link></li>
+            <li><Link href="/brand" className="hover:opacity-60">Brand</Link></li>
             <li><Link href="/login" className="hover:opacity-60">Client login</Link></li>
           </ul>
         </div>

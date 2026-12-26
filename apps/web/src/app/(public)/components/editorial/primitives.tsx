@@ -22,7 +22,7 @@ export function MetaLabel({
 
 /**
  * Black pill CTA with a small dot — the one button style on the public site.
- * `invert` gives the off-white pill for dark surfaces.
+ * `invert` gives the white pill for dark surfaces.
  */
 export function PillLink({
   href,
@@ -39,7 +39,7 @@ export function PillLink({
 }) {
   const cls = cn(
     'group inline-flex items-center gap-2.5 rounded-full pl-4 pr-5 py-2.5 text-[13px] font-medium transition-transform duration-300 active:scale-[0.97] hover:-translate-y-0.5',
-    invert ? 'bg-[#EDEDEA] text-[#0E0E0E]' : 'bg-[#0E0E0E] text-[#EDEDEA]',
+    invert ? 'bg-[#FFFFFF] text-[#0E0E0E]' : 'bg-[#0E0E0E] text-[#FFFFFF]',
     className,
   );
   const dot = (
@@ -47,7 +47,7 @@ export function PillLink({
       aria-hidden
       className={cn(
         'h-1.5 w-1.5 rounded-full transition-transform duration-300 group-hover:scale-150',
-        invert ? 'bg-[#0E0E0E]' : 'bg-[#EDEDEA]',
+        invert ? 'bg-[#0E0E0E]' : 'bg-[#FFFFFF]',
       )}
     />
   );

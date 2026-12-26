@@ -463,9 +463,9 @@ details[open] > summary .accordion-chev {
    ========================================================================== */
 .editorial {
   --ed-bg: #FFFFFF;
-  --ed-surface: #F2F2F0;
+  --ed-surface: #F4F4F4;
   --ed-ink: #0E0E0E;
-  --ed-muted: #6B6B66;
+  --ed-muted: #6B6B6B;
   --ed-line: rgba(14, 14, 14, 0.12);
   --ed-night: #0E0E0E;
 
